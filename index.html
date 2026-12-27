@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kuis Matematika AI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 12px; }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    input, select, button { padding: 8px; }
+    #log { height: 320px; overflow: auto; border: 1px solid #cbd5e1; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+    .badge { font-weight: 700; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Tutor & Kuis Matematika</h2>
+  <div class="row">
+    <input id="nama" placeholder="Nama siswa" required />
+    <input id="kelas" placeholder="Kelas (mis. 8A)" required />
+    <select id="topik" onchange="state.topic = this.value">
+      <option value="Teorema Pythagoras">Teorema Pythagoras</option>
+      <option value="Pola Bilangan">Pola Bilangan</option>
+      <option value="SPLDV">SPLDV</option>
+    </select>
+  </div>
+  <div class="badge">Skor: <span id="skor">0</span></div>
+  <div class="row">
+    <button type="button" onclick="kirim('Berikan 1 soal latihan.')">Mulai / Soal Baru</button>
+    <button type="button" onclick="kirim('Beri 1 petunjuk langkah awal.')">Petunjuk</button>
+  </div>
+  <div id="log"></div>
+  <div class="row">
+    <input id="msg" style="flex:1" placeholder="Ketik jawaban atau langkahmu..." onkeydown="if(event.key==='Enter') kirim()" />
+    <button type="button" onclick="kirim()">Kirim</button>
+  </div>
+
+<script>
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7TzVxS6iNo0kSAlmqxmX4YBo1OWuD71B9BmeIr1penQtzcB3PZOy5VkSxgk15bFkp/exec";
+const state = { topic: "Teorema Pythagoras", level: "Kelas 8", score: 0 };
+const history = [];
+
+async function kirim(teksOverride) {
+  const nama = document.getElementById("nama").value.trim();
+  const kelas = document.getElementById("kelas").value.trim();
+  if (!nama || !kelas) {
+    alert("Isi nama dan kelas terlebih dahulu.");
+    return;
+  }
+
+  const input = document.getElementById("msg");
+  const message = (teksOverride ?? input.value).trim();
+  if (!message) return;
+
+  tambahLog(nama, message);
+  if (!teksOverride) input.value = "";
+
+  const res = await fetch(GAS_WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      student: { name: nama, className: kelas },
+      state,
+      history,
+      message
+    })
+  });
+
+  const data = await res.json();
+  if (typeof data.score === "number") {
+    state.score = data.score;
+    document.getElementById("skor").textContent = String(state.score);
+  }
+
+  tambahLog(`Tutor [${data.status || "INFO"}]`, data.reply);
+  history.push({ role: "user", text: message }, { role: "model", text: data.reply });
+  if (history.length > 6) history.splice(0, history.length - 6);
+}
+
+function tambahLog(pengirim, isi) {
+  const log = document.getElementById("log");
+  const p = document.createElement("p");
+  p.innerHTML = `<strong>${escapeHtml(pengirim)}:</strong> ${escapeHtml(isi).replace(/\n/g, "<br>")}`;
+  log.appendChild(p);
+  log.scrollTop = log.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+</script>
+</body>
+</html>
