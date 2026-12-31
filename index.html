@@ -65,26 +65,26 @@
     }
     .badge { font-weight: 700; margin-bottom: 8px; }
 
-    .msg { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
-    .msg.bot { align-self: flex-start; }
-    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
-
-    .avatar {
-      width: 32px; height: 32px; border-radius: 50%; flex: 0 0 32px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+    .msg {
+      max-width: 82%;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+      font-size: 14px;
+      word-break: break-word;
     }
-    .msg.bot .avatar { background: #4c1d95; color: #f5f3ff; }
-    .msg.user .avatar { background: #0f766e; color: #f0fdfa; }
-
-    .bubble {
-      padding: 9px 12px; border-radius: 12px;
-      line-height: 1.45; font-size: 14px; word-break: break-word;
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e1b2e;
+      border-bottom-left-radius: 3px;
     }
-    .msg.bot .bubble {
-      background: rgba(255, 255, 255, 0.92); color: #1e1b2e;
-      border-bottom-left-radius: 4px;
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(124, 58, 237, 0.88);
+      color: #ffffff;
+      border-bottom-right-radius: 3px;
     }
     .msg.user .bubble {
       background: rgba(124, 58, 237, 0.88); color: #ffffff;
@@ -149,7 +149,7 @@ async function kirim(teksOverride) {
   const message = (teksOverride ?? input.value).trim();
   if (!message) return;
 
-  tambahLog("user", message, nama);
+  tambahLog("user", nama, message);
   if (!teksOverride) input.value = "";
 
   const res = await fetch(GAS_WEB_APP_URL, {
@@ -169,46 +169,22 @@ async function kirim(teksOverride) {
     document.getElementById("skor").textContent = String(state.score);
   }
 
-  tambahLog("bot", data.reply);
+  tambahLog("bot", `Tutor [${data.status || "INFO"}]`, data.reply);
   history.push({ role: "user", text: message }, { role: "model", text: data.reply });
   if (history.length > 6) history.splice(0, history.length - 6);
 }
 
-function tambahLog(pengirim, isi) {
+function tambahLog(peran, pengirim, isi) {
   const log = document.getElementById("log");
   const p = document.createElement("p");
+  p.className = `msg ${peran === "user" ? "user" : "bot"}`;
   p.innerHTML = `<strong>${escapeHtml(pengirim)}:</strong> ${escapeHtml(isi).replace(/\n/g, "<br>")}`;
   log.appendChild(p);
   log.scrollTop = log.scrollHeight;
 }
 
-function tambahLog(pengirim, isi, namaPengguna = "") {
-  const log = document.getElementById("log");
-  const isUser = pengirim === "user";
-
-  const row = document.createElement("div");
-  row.className = `msg ${isUser ? "user" : "bot"}`;
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  if (isUser) {
-    const bersih = String(namaPengguna || "").trim();
-    avatar.textContent = bersih ? bersih[0].toUpperCase() : "?";
-    avatar.title = bersih || "Siswa";
-  } else {
-    avatar.innerHTML = `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M11 2h2v2.1a6.5 6.5 0 0 1 5.5 6.4V15l1.5 1.5V18H4v-1.5L5.5 15v-4.5A6.5 6.5 0 0 1 11 4.1V2zm-2 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9 20h6v1.5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V20z"/></svg>`;
-    avatar.title = "ChatBOT Matematika";
-  }
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.innerHTML = escapeHtml(isi).replace(/\n/g, "<br>");
-
-  row.appendChild(avatar);
-  row.appendChild(bubble);
-  log.appendChild(row);
-  log.scrollTop = log.scrollHeight;
-}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 </script>
 </body>
