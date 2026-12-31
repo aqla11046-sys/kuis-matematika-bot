@@ -5,34 +5,101 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Kuis Matematika AI</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 12px; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      color: #f8fafc;
+      background-color: #1b0f36;
+      background-image:
+        linear-gradient(rgba(18, 10, 40, 0.35), rgba(18, 10, 40, 0.48)),
+        url("./bg_chamath.png");
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    .chat-shell {
+      width: 100%;
+      max-width: 680px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(24, 15, 48, 0.62);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    h2 { margin: 0 0 12px; }
     .row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    input, select, button { padding: 8px; }
-    #log { height: 320px; overflow: auto; border: 1px solid #cbd5e1; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+    input, select, button {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e1b2e;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    #log {
+      height: 320px;
+      overflow: auto;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 10, 32, 0.45);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
     .badge { font-weight: 700; margin-bottom: 8px; }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+        background-attachment: scroll;
+        background-position: center top;
+      }
+      .chat-shell {
+        max-width: 100%;
+        min-height: calc(100dvh - 20px);
+        padding: 14px;
+        border-radius: 14px;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+      }
+      #log { height: 48dvh; }
+    }
   </style>
 </head>
 <body>
-  <h2>Tutor & Kuis Matematika</h2>
-  <div class="row">
-    <input id="nama" placeholder="Nama siswa" required />
-    <input id="kelas" placeholder="Kelas (mis. 8A)" required />
-    <select id="topik" onchange="state.topic = this.value">
-      <option value="Teorema Pythagoras">Teorema Pythagoras</option>
-      <option value="Pola Bilangan">Pola Bilangan</option>
-      <option value="SPLDV">SPLDV</option>
-    </select>
-  </div>
-  <div class="badge">Skor: <span id="skor">0</span></div>
-  <div class="row">
-    <button type="button" onclick="kirim('Berikan 1 soal latihan.')">Mulai / Soal Baru</button>
-    <button type="button" onclick="kirim('Beri 1 petunjuk langkah awal.')">Petunjuk</button>
-  </div>
-  <div id="log"></div>
-  <div class="row">
-    <input id="msg" style="flex:1" placeholder="Ketik jawaban atau langkahmu..." onkeydown="if(event.key==='Enter') kirim()" />
-    <button type="button" onclick="kirim()">Kirim</button>
-  </div>
+  <main class="chat-shell">
+    <h2>Tutor & Kuis Matematika</h2>
+    <div class="row">
+      <input id="nama" placeholder="Nama siswa" required />
+      <input id="kelas" placeholder="Kelas (mis. 8A)" required />
+      <select id="topik" onchange="state.topic = this.value">
+        <option value="Teorema Pythagoras">Teorema Pythagoras</option>
+        <option value="Pola Bilangan">Pola Bilangan</option>
+        <option value="SPLDV">SPLDV</option>
+      </select>
+    </div>
+    <div class="badge">Skor: <span id="skor">0</span></div>
+    <div class="row">
+      <button type="button" onclick="kirim('Berikan 1 soal latihan.')">Mulai / Soal Baru</button>
+      <button type="button" onclick="kirim('Beri 1 petunjuk langkah awal.')">Petunjuk</button>
+    </div>
+    <div id="log"></div>
+    <div class="row">
+      <input id="msg" style="flex:1" placeholder="Ketik jawaban atau langkahmu..." onkeydown="if(event.key==='Enter') kirim()" />
+      <button type="button" onclick="kirim()">Kirim</button>
+    </div>
+  </main>
 
 <script>
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7TzVxS6iNo0kSAlmqxmX4YBo1OWuD71B9BmeIr1penQtzcB3PZOy5VkSxgk15bFkp/exec";
